@@ -21,7 +21,7 @@
     camera.disabled = true; video.hidden = false; fechar.hidden = false; const current = ++generation;
     try {
       const reader = new ZXingBrowser.BrowserMultiFormatReader();
-      const active = await reader.decodeFromConstraints({video:{facingMode:{ideal:'environment'}},audio:false}, video, result => {
+      const active = await reader.decodeFromConstraints({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},focusMode:{ideal:'continuous'}},audio:false}, video, result => {
         if (!result || current !== generation) return;
         const lido = result.getText().trim().toUpperCase();
         if (!/^(?:RCV|CV)-[A-F0-9]{8}-\d{3,}$/.test(lido) && !/^MDF-\d+-[A-F0-9]{6}$/.test(lido)) return;
