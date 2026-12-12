@@ -6,9 +6,11 @@
   function stop() { generation++; controls?.stop(); controls = null; video.hidden = true; fechar.hidden = true; camera.disabled = false; }
   function conferir() {
     const value = codigo.value.trim().toUpperCase(); codigo.value = value;
-    resultado.textContent = /^(?:RCV|CV)-[A-F0-9]{8}-\d{3,}$/.test(value)
-      ? `Formato de etiqueta reconhecido: ${value}. Nenhuma entrada foi registrada.`
-      : 'Formato não reconhecido. Confira o código da etiqueta de compra.';
+    if (/^(?:RCV|CV)-[A-F0-9]{8}-\d{3,}$/.test(value))
+      resultado.textContent = `Etiqueta individual de compra: ${value}. Nenhuma entrada foi registrada.`;
+    else if (/^MDF-\d+-[A-F0-9]{6}$/.test(value))
+      resultado.textContent = `Código de material MDF: ${value}. Este código identifica o material, não uma chapa individual. Nenhuma entrada foi registrada.`;
+    else resultado.textContent = `Código lido: ${value || '(vazio)'}. Formato não reconhecido; nenhuma entrada foi registrada.`;
   }
   document.querySelector('#form').addEventListener('submit', e => { e.preventDefault(); conferir(); });
   fechar.addEventListener('click', stop);
