@@ -23,7 +23,9 @@
       const reader = new ZXingBrowser.BrowserMultiFormatReader();
       const active = await reader.decodeFromConstraints({video:{facingMode:{ideal:'environment'}},audio:false}, video, result => {
         if (!result || current !== generation) return;
-        codigo.value = result.getText(); stop(); conferir();
+        const lido = result.getText().trim().toUpperCase();
+        if (!/^(?:RCV|CV)-[A-F0-9]{8}-\d{3,}$/.test(lido) && !/^MDF-\d+-[A-F0-9]{6}$/.test(lido)) return;
+        codigo.value = lido; stop(); conferir();
       });
       if (current !== generation) active.stop(); else controls = active;
     } catch { if (current === generation) { stop(); resultado.textContent = 'Não foi possível abrir a câmera. Confira a permissão e tente novamente.'; } }
