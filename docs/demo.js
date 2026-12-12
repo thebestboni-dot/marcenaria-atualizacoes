@@ -1,0 +1,31 @@
+(() => {
+  const camera = document.querySelector('#camera'), video = document.querySelector('#video');
+  const fechar = document.querySelector('#fechar'), codigo = document.querySelector('#codigo');
+  const resultado = document.querySelector('#resultado');
+  let controls = null, generation = 0;
+  function stop() { generation++; controls?.stop(); controls = null; video.hidden = true; fechar.hidden = true; camera.disabled = false; }
+  function conferir() {
+    const value = codigo.value.trim().toUpperCase(); codigo.value = value;
+    resultado.textContent = /^(?:RCV|CV)-[A-F0-9]{8}-\d{3,}$/.test(value)
+      ? `Formato de etiqueta reconhecido: ${value}. Nenhuma entrada foi registrada.`
+      : 'Formato não reconhecido. Confira o código da etiqueta de compra.';
+  }
+  document.querySelector('#form').addEventListener('submit', e => { e.preventDefault(); conferir(); });
+  fechar.addEventListener('click', stop);
+  camera.addEventListener('click', async () => {
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !window.ZXingBrowser) {
+      resultado.textContent = 'Não foi possível iniciar a câmera. Verifique a conexão e a permissão no navegador.'; return;
+    }
+    camera.disabled = true; video.hidden = false; fechar.hidden = false; const current = ++generation;
+    try {
+      const reader = new ZXingBrowser.BrowserMultiFormatReader();
+      const active = await reader.decodeFromConstraints({video:{facingMode:{ideal:'environment'}},audio:false}, video, result => {
+        if (!result || current !== generation) return;
+        codigo.value = result.getText(); stop(); conferir();
+      });
+      if (current !== generation) active.stop(); else controls = active;
+    } catch { if (current === generation) { stop(); resultado.textContent = 'Não foi possível abrir a câmera. Confira a permissão e tente novamente.'; } }
+  });
+  window.addEventListener('pagehide', stop);
+})();
+
