@@ -20,6 +20,13 @@
   const receber = document.querySelector('#receber');
   let etiquetaPendente = '';
 
+  function emailDeAcesso(entrada) {
+    const valor = entrada.trim();
+    if (valor.includes('@')) return valor;
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/.test(valor)) throw new Error('Usuário inválido');
+    return 'thebestboni+' + valor.toLowerCase() + '@gmail.com';
+  }
+
   login.addEventListener('submit', async event => {
     event.preventDefault();
     if (!window.isSecureContext) {
@@ -33,7 +40,7 @@
     try {
       const resposta = await fetch(urlBanco + '/auth/v1/token?grant_type=password', {
         method: 'POST', headers: { apikey: chavePublica, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: document.querySelector('#email').value.trim(), password })
+        body: JSON.stringify({ email: emailDeAcesso(document.querySelector('#email').value), password })
       });
       const dados = await resposta.json();
       if (tentativa !== consultaGeracao) return;
@@ -201,3 +208,4 @@
   });
   window.addEventListener('pagehide', encerrar);
 })();
+
