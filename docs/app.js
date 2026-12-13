@@ -24,7 +24,7 @@
     const valor = entrada.trim();
     if (valor.includes('@')) return valor;
     if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/.test(valor)) throw new Error('Usuário inválido');
-    return 'thebestboni+' + valor.toLowerCase() + '@gmail.com';
+    return 'thebestboni+' + valor.toLowerCase() + '@yahoo.com.br';
   }
 
   login.addEventListener('submit', async event => {
